@@ -1,3 +1,8 @@
+# 2.0.7
+
+- Display server version as MatriX.152.VME, matching the Android server.
+- Preserve the server functionality and empty built-in domain denylist.
+
 # 2.0.6-MatriX.152.VME.1
 
 - Build server and web UI from the VME fork, with no built-in domain denylist.

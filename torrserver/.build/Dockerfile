@@ -17,7 +17,7 @@ WORKDIR /source
 RUN go run gen_web.go
 WORKDIR /source/server
 RUN go test ./web/waf
-ARG SERVER_VERSION=MatriX.152.VME.HA.1
+ARG SERVER_VERSION=MatriX.152.VME
 RUN mkdir /out && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -tags=nosqlite -trimpath -ldflags="-s -w -checklinkname=0 -X server/version.Version=${SERVER_VERSION}" -o /out/TorrServer-linux-amd64 ./cmd
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -tags=nosqlite -trimpath -ldflags="-s -w -checklinkname=0 -X server/version.Version=${SERVER_VERSION}" -o /out/TorrServer-linux-arm64 ./cmd
 FROM scratch AS binaries

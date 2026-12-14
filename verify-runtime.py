@@ -4,7 +4,7 @@ import sys
 import urllib.request
 
 base = sys.argv[1].rstrip('/')
-expected = 'MatriX.152.VME.HA.1'
+expected = 'MatriX.152.VME'
 with urllib.request.urlopen(base + '/echo', timeout=15) as response:
     version = response.read().decode().strip()
 assert version == expected, version

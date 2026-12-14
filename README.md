@@ -6,7 +6,7 @@ Home Assistant app built from [ADMiNZ/TorrServer](https://github.com/ADMiNZ/Torr
 
 Add `https://github.com/ADMiNZ/hassio-torrserver` to the Home Assistant app store repositories and install **TorrServer VME**.
 
-Supports amd64 and aarch64. The app builds its small runtime image locally and downloads a SHA-256 verified Linux binary from **ADMiNZ/TorrServer**, release `MatriX.152.VME.HA.1`.
+Supports amd64 and aarch64. The app builds its small runtime image locally and downloads a SHA-256 verified Linux binary from **ADMiNZ/TorrServer**, release `MatriX.152.VME`.
 
 ## Changes
 
@@ -21,7 +21,7 @@ The Android client is maintained separately at [ADMiNZ/TorrServe](https://github
 
 `./build-release.sh` builds both Linux binaries with Docker, then writes `torrserver/checksums.txt`. The build uses the pinned server commit `affc5e1ff8d89b87c6a827e4e50e0f98661159f4` and runs the WAF test suite. Web source is built with Node 20; server binaries use Go 1.27.1, CGO disabled and the `nosqlite` build tag, matching the VME portable build approach.
 
-Upload the resulting binaries and checksums to the `MatriX.152.VME.HA.1` release in **ADMiNZ/TorrServer** before publishing this app version. Review and commit the checksums; do not overwrite existing release binaries.
+Upload the resulting binaries and checksums to the `MatriX.152.VME` release in **ADMiNZ/TorrServer** before publishing this app version. Review and commit the checksums; do not overwrite existing release binaries.
 
 ## Migrate from another repository
 

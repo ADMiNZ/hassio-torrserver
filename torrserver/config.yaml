@@ -2,7 +2,7 @@
 name: TorrServer VME
 slug: torrserver
 description: TorrServer with no built-in website blocklist
-version: 2.0.6-MatriX.152.VME.1
+version: 2.0.7
 url: https://github.com/ADMiNZ/hassio-torrserver
 init: false
 auth_api: true
