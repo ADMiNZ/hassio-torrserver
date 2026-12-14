@@ -1,23 +1,32 @@
-# TorrServer app for Home Assistant
+# TorrServer VME for Home Assistant
 
-[![GitHub Repo stars](https://img.shields.io/github/stars/aatrubilin/hassio-torrserver)](https://github.com/aatrubilin/hassio-torrserver)
+Home Assistant app built from [ADMiNZ/TorrServer](https://github.com/ADMiNZ/TorrServer/tree/matrix-152-vme), based on MatriX.152.
 
-[![GitHub Release](https://img.shields.io/github/v/release/aatrubilin/hassio-torrserver)](https://github.com/aatrubilin/hassio-torrserver/releases)
-![GitHub Release Date](https://img.shields.io/github/release-date/aatrubilin/hassio-torrserver)
+## Install
 
-[![Latest Downloads amd64](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/aatrubilin/hassio-torrserver/refs/heads/badges/amd64.json)](https://github.com/aatrubilin/hassio-torrserver/pkgs/container/hassio-torrserver%2Famd64)
-[![Total Downloads aarch64](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/aatrubilin/hassio-torrserver/refs/heads/badges/aarch64.json)](https://github.com/aatrubilin/hassio-torrserver/pkgs/container/hassio-torrserver%2Faarch64)
+Add `https://github.com/ADMiNZ/hassio-torrserver` to the Home Assistant app store repositories and install **TorrServer VME**.
 
-This is a [TorrServer for Home Assistant](https://github.com/aatrubilin/hassio-torrserver).
+Supports amd64 and aarch64. The app builds its small runtime image locally and downloads a SHA-256 verified Linux binary from **ADMiNZ/TorrServer**, release `MatriX.152.VME.HA.1`.
 
-🌟 Please consider supporting [this project](https://github.com/aatrubilin/hassio-torrserver) by giving it a star.
+## Changes
 
-[<img src="https://raw.githubusercontent.com/aatrubilin/hassio-torrserver/master/assets/screenshot.png"/>](https://raw.githubusercontent.com/aatrubilin/hassio-torrserver/dev/assets/screenshot.png)
+- No built-in website denylist: all original Referer/Origin domain restrictions have been removed from the server source.
+- Other WAF protections and authentication remain available. User-configured restrictions are not silently removed.
+- The web interface and HA ingress/M3U customizations from aatrubilin/hassio-torrserver are included.
+- Update this app through Home Assistant. Installing an upstream app instead may restore upstream restrictions.
 
-Got questions or problems? You can [open an issue here](https://github.com/aatrubilin/hassio-torrserver/issues) GitHub.
+The Android client is maintained separately at [ADMiNZ/TorrServe](https://github.com/ADMiNZ/TorrServe). Home Assistant uses the included browser interface; no Android APK is needed here.
 
-> _Please keep in mind, that this app is tested only with **HA OS**_
+## Build and publish
 
-----
+`./build-release.sh` builds both Linux binaries with Docker, then writes `torrserver/checksums.txt`. The build uses the pinned server commit `affc5e1ff8d89b87c6a827e4e50e0f98661159f4` and runs the WAF test suite. Web source is built with Node 20; server binaries use Go 1.27.1, CGO disabled and the `nosqlite` build tag, matching the VME portable build approach.
 
-The hassio app is brought to you by [@aatrubilin](https://github.com/aatrubilin) based on [YouROK/TorrServer](https://github.com/YouROK/TorrServer)
+Upload the resulting binaries and checksums to the `MatriX.152.VME.HA.1` release in **ADMiNZ/TorrServer** before publishing this app version. Review and commit the checksums; do not overwrite existing release binaries.
+
+## Migrate from another repository
+
+Back up the old app. Stop it before starting this app on the same port. Copy its app configuration directory into this app's configuration directory while both apps are stopped, and copy its Home Assistant options. Keep the old app stopped until verification completes. The default HTTP port is 8090.
+
+## Attribution
+
+Based on [aatrubilin/hassio-torrserver](https://github.com/aatrubilin/hassio-torrserver) and [YouROK/TorrServer](https://github.com/YouROK/TorrServer). Original licenses and notices are retained.

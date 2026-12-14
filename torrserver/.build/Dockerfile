@@ -1,73 +1,22 @@
-# Based on https://github.com/YouROK/TorrServer/blob/master/Dockerfile
-ARG BUILD_ARCH
-ARG BUILD_TYPE=release
-
-### FRONT BUILD START ###
-FROM --platform=$BUILDPLATFORM node:20-alpine AS front
-COPY ./src/web /app
-WORKDIR /app
-
-# Environment variables
+FROM node:20-alpine AS front
+RUN apk add --no-cache curl
+ARG SERVER_COMMIT=affc5e1ff8d89b87c6a827e4e50e0f98661159f4
+RUN mkdir /source && curl -fsSL https://github.com/ADMiNZ/TorrServer/archive/${SERVER_COMMIT}.tar.gz | tar -xz --strip-components=1 -C /source
+COPY customize/ /source/
+WORKDIR /source/web
 ENV REACT_APP_SERVER_HOST="."
 ENV NODE_OPTIONS=--openssl-legacy-provider
+RUN yarn install --frozen-lockfile && yarn build
 
-RUN yarn install && yarn run build
-### FRONT BUILD END ###
-
-
-### BUILD TORRSERVER MULTIARCH START ###
-FROM --platform=$BUILDPLATFORM golang:1.27.1-alpine AS builder
-
-COPY ./src /opt/src
-COPY --from=front /app/build /opt/src/web/build
-
-WORKDIR /opt/src
-
-ARG TARGETARCH
-
-# Step for multiarch build with docker buildx
-ENV GOARCH=$TARGETARCH
-
-## Build torrserver
-RUN apk add --update g++ \
-  && go run gen_web.go \
-  && cd server \
-  && go mod tidy \
-  && go clean -i -r -cache \
-  && go build -ldflags '-w -s' --o "torrserver" ./cmd
-#### BUILD TORRSERVER MULTIARCH END ###
-
-
-### UPX COMPRESSING START ###
-FROM --platform=$BUILDPLATFORM aerysinnovation/upx AS compressed
-COPY --from=builder /opt/src/server/torrserver ./torrserver
-RUN upx --best --lzma ./torrserver
-### UPX COMPRESSING END ###
-
-
-### BUILD MAIN IMAGE START ###
-FROM builder AS source_debug
-FROM compressed AS source_release
-
-FROM source_${BUILD_TYPE} AS final_source
-
-FROM ghcr.io/hassio-addons/base/$BUILD_ARCH:21.1.1 AS app
-
-ENV TS_CONF_PATH="/config" \
-    TS_TORR_DIR="/config/torrents"
-
-# Environment variables
-ENV TS_CONF_PATH="/config" \
-    TS_TORR_DIR="/config/torrents"
-
-# RUN apk add --no-cache --update ffmpeg
-
-# Copy files
-COPY --from=final_source ./torrserver /usr/bin/torrserver
-COPY ./rootfs /
-
-# Add execution permissions
-RUN chmod a+x /run.sh
-
-CMD [ "/run.sh" ]
-### BUILD MAIN IMAGE end ###
+FROM golang:1.27.1-alpine AS builder
+RUN apk add --no-cache git
+COPY --from=front /source /source
+WORKDIR /source
+RUN go run gen_web.go
+WORKDIR /source/server
+RUN go test ./web/waf
+ARG SERVER_VERSION=MatriX.152.VME.HA.1
+RUN mkdir /out && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -tags=nosqlite -trimpath -ldflags="-s -w -checklinkname=0 -X server/version.Version=${SERVER_VERSION}" -o /out/TorrServer-linux-amd64 ./cmd
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -tags=nosqlite -trimpath -ldflags="-s -w -checklinkname=0 -X server/version.Version=${SERVER_VERSION}" -o /out/TorrServer-linux-arm64 ./cmd
+FROM scratch AS binaries
+COPY --from=builder /out/ /
