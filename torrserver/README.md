@@ -27,6 +27,10 @@ Upload the resulting binaries and checksums to the `MatriX.152.VME.HA.1` release
 
 Back up the old app. Stop it before starting this app on the same port. Copy its app configuration directory into this app's configuration directory while both apps are stopped, and copy its Home Assistant options. Keep the old app stopped until verification completes. The default HTTP port is 8090.
 
+## Automation
+
+Inherited GitHub Actions are disabled in this fork: they target upstream binaries. Releases are built using `build-release.sh`, verified with `verify-runtime.py`, and published manually.
+
 ## Attribution
 
 Based on [aatrubilin/hassio-torrserver](https://github.com/aatrubilin/hassio-torrserver) and [YouROK/TorrServer](https://github.com/YouROK/TorrServer). Original licenses and notices are retained.

@@ -6,11 +6,13 @@ COPY customize/ /source/
 WORKDIR /source/web
 ENV REACT_APP_SERVER_HOST="."
 ENV NODE_OPTIONS=--openssl-legacy-provider
-RUN yarn install --frozen-lockfile && yarn build
+RUN yarn install --frozen-lockfile && yarn build && rm -rf node_modules /usr/local/share/.cache/yarn
 
 FROM golang:1.27.1-alpine AS builder
 RUN apk add --no-cache git
-COPY --from=front /source /source
+COPY --from=front /source/server /source/server
+COPY --from=front /source/web/build /source/web/build
+COPY --from=front /source/gen_web.go /source/gen_web.go
 WORKDIR /source
 RUN go run gen_web.go
 WORKDIR /source/server
